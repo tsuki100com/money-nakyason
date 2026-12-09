@@ -69,7 +69,7 @@
           <button type="button" class="preset-btn active" data-monthly="30000" data-years="20" data-rate="5.0">月3万円 × 20年</button>
           <button type="button" class="preset-btn" data-monthly="50000" data-years="20" data-rate="5.0">月5万円 × 20年</button>
           <button type="button" class="preset-btn" data-monthly="100000" data-years="20" data-rate="5.0">月10万円 × 20年</button>
-          <button type="button" class="preset-btn" data-monthly="300000" data-years="15" data-rate="5.0">月30万（最短満額）</button>
+          <button type="button" class="preset-btn" data-monthly="300000" data-years="15" data-rate="5.0">月30万円 × 15年</button>
         </div>
 
         <div class="field">
@@ -81,7 +81,7 @@
             </div>
           </div>
           <input type="range" id="monthlyRange" value="30000" min="1000" max="300000" step="1000">
-          <div class="field-hint">年間投資枠は合計360万円（月30万円にあたる額）まで</div>
+          <div class="field-hint">年間投資枠は合計360万円（月30万円にあたる額）まで。月10万円を超える分は成長投資枠を使う前提です</div>
         </div>
 
         <div class="field">
@@ -251,10 +251,10 @@
       <div class="info-card">
         <h2 class="info-title">計算の前提と根拠</h2>
         <ul>
-          <li><strong>制度の上限：</strong>年間投資枠は合計360万円（つみたて投資枠120万円と成長投資枠240万円）。非課税保有限度額は1,800万円（うち成長投資枠は1,200万円まで）。18歳以上の枠で計算しています。</li>
+          <li><strong>制度の上限：</strong>年間投資枠は合計360万円（つみたて投資枠120万円と成長投資枠240万円）。非課税保有限度額（総枠）は1,800万円で成長投資枠はこのうち1,200万円まで。18歳以上の枠で計算しています。</li>
           <li><strong>年間の上限の扱い：</strong>1月に始めたものとして12か月ごとに360万円までで計算します。最初にまとめて買う額は成長投資枠を使うため240万円までです。</li>
           <li><strong>総枠の扱い：</strong>元本の合計が1,800万円に届いた月で積立を止めます。途中で売って枠を空ける使い方は計算に入れていません。</li>
-          <li><strong>増え方の計算：</strong>想定年利を月の利回りに直して毎月の終わりに積み立てる形で計算します。金融庁「つみたてシミュレーター」と同じ計算方法です。手数料や信託報酬は含みません。</li>
+          <li><strong>増え方の計算：</strong>想定年利を月の利回りに直して毎月の終わりに積み立てる形で計算します。増え方の式は金融庁「つみたてシミュレーター」と同じです。このツールは元本を1,800万円で止めます。1,800万円を超える条件では金融庁の結果より小さくなります。手数料や信託報酬は含みません。</li>
           <li><strong>非課税メリット目安：</strong>運用益に20.315%を掛けた額です。20.315%は所得税15%と住民税5%に復興特別所得税（所得税額の2.1%）を足した税率です。2027年分からは防衛特別所得税と復興特別所得税を合わせて同じ2.1%がかかります。</li>
           <li><strong>確認日：</strong>2026年12月10日</li>
         </ul>

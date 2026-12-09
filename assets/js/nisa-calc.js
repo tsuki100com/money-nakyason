@@ -100,13 +100,13 @@
   // 毎月決まった額を取り崩すと何か月もつか
   function calcWithdrawalByAmount(startBalance, monthlyWithdraw, annualRatePct) {
     if (startBalance <= 0 || monthlyWithdraw <= 0) {
-      return { months: 0, infinite: false, totalWithdrawn: 0 };
+      return { months: 0, infinite: false, over100: false, totalWithdrawn: 0 };
     }
     const r = monthlyRate(annualRatePct);
     const MAX_MONTHS = 1200; // 100年で打ち切る
     // 月の運用益が取り崩し額以上なら減らない
     if (startBalance * r >= monthlyWithdraw) {
-      return { months: MAX_MONTHS, infinite: true, totalWithdrawn: monthlyWithdraw * MAX_MONTHS };
+      return { months: MAX_MONTHS, infinite: true, over100: false, totalWithdrawn: monthlyWithdraw * MAX_MONTHS, monthlyGain: startBalance * r };
     }
     let bal = startBalance;
     let months = 0;
@@ -119,7 +119,8 @@
       months++;
       if (bal < 1) break;
     }
-    return { months, infinite: months >= MAX_MONTHS && bal >= 1, totalWithdrawn };
+    // infinite＝残高が減らない／over100＝減っていくが100年たっても残る
+    return { months, infinite: false, over100: months >= MAX_MONTHS && bal >= 1, totalWithdrawn };
   }
 
   // 決まった年数で使い切るなら毎月いくら受け取れるか
@@ -200,6 +201,11 @@
 
   function formatMan(val) {
     const man = Math.round(val / 10000);
+    if (man >= 10000) {
+      const oku = Math.floor(man / 10000);
+      const rest = man % 10000;
+      return '約' + oku.toLocaleString('ja-JP') + '億' + (rest > 0 ? rest.toLocaleString('ja-JP') + '万' : '') + '円';
+    }
     return '約' + man.toLocaleString('ja-JP') + '万円';
   }
 
@@ -216,6 +222,8 @@
       recalculate();
     });
     numEl.addEventListener('input', () => {
+      // 上限を超える数字は打った時点で上限に直す（下限は欄を離れたときに直す）
+      if (numEl.value !== '' && Number(numEl.value) > max) numEl.value = max;
       const val = clamp(numEl.value, min, max);
       rangeEl.value = val;
       clearActivePreset();
@@ -291,15 +299,15 @@
 
   function recalculate() {
     const monthly = clamp(el.monthlyNum.value, 1000, LIMITS.MONTHLY_MAX);
-    const years = clamp(el.yearsNum.value, 1, 40);
-    const rate = clamp(el.rateNum.value, 0.1, 10.0);
+    const years = Math.round(clamp(el.yearsNum.value, 1, 40));
+    const rate = Math.round(clamp(el.rateNum.value, 0.1, 10.0) * 10) / 10;
     const initial = clamp(el.initialNum.value, 0, LIMITS.INITIAL_MAX);
 
     const res = calcAccumulation(monthly, years, rate, initial);
 
     // 年間投資枠360万円に届いたときの知らせ
     if (res.annualCut > 0) {
-      el.annualAlert.textContent = `【1年目は年360万円まで】まとめて買う額と合わせて年360万円に届くため、1年目の積立は合計${formatManExact(res.year1MonthlyTotal)}までにしています。2年目からは毎月の積立額に戻る計算です。`;
+      el.annualAlert.textContent = `【1年目は年360万円まで】まとめて買う額と合わせて年360万円に届くため、1年目の積立は合計${formatManExact(res.year1MonthlyTotal)}までにしています。` + (years >= 2 ? '2年目からは毎月の積立額に戻る計算です。' : '');
       el.annualAlert.classList.add('show');
     } else {
       el.annualAlert.classList.remove('show');
@@ -310,7 +318,9 @@
       const capY = Math.floor(res.capReachedMonth / 12);
       const capM = res.capReachedMonth % 12;
       const reachedLabel = (capY > 0 ? capY + '年' : '') + (capM > 0 ? capM + 'か月' : '');
-      el.capAlert.textContent = `【総枠1,800万円に到達】開始から${reachedLabel}で元本が1,800万円に届くため、その後は積立を止めて運用だけ続けます。`;
+      el.capAlert.textContent = res.capReachedMonth >= years * 12
+        ? `【総枠1,800万円に到達】開始から${reachedLabel}で元本が1,800万円に届きます。`
+        : `【総枠1,800万円に到達】開始から${reachedLabel}で元本が1,800万円に届くため、その後は積立を止めて運用だけ続けます。`;
       el.capAlert.classList.add('show');
     } else {
       el.capAlert.classList.remove('show');
@@ -326,28 +336,31 @@
 
     el.kpiGain.textContent = '+' + formatYen(res.gain);
     const mult = res.principal > 0 ? (res.balance / res.principal).toFixed(2) : '0.00';
-    el.kpiGainSub.textContent = `元本に対して約 ${mult}倍`;
+    el.kpiGainSub.textContent = `評価額は元本の約 ${mult}倍`;
 
     el.kpiTaxSaved.textContent = formatYen(res.taxSaved);
 
     // 取り崩しの試算
     if (el.withdrawToggle.checked) {
       el.withdrawResult.classList.add('show');
-      const wRate = clamp(el.withdrawRateNum.value, 0, 10.0);
+      const wRate = Math.round(clamp(el.withdrawRateNum.value, 0, 10.0) * 10) / 10;
       if (withdrawMode === 'amount') {
         const wAmt = clamp(el.withdrawAmountNum.value, 10000, 500000);
         const w = calcWithdrawalByAmount(res.balance, wAmt, wRate);
         if (w.infinite) {
-          el.withdrawBig.textContent = '資産は減らずに継続可能（試算上）';
-          el.withdrawDesc.textContent = `最終評価額（${formatMan(res.balance)}）を年利${wRate.toFixed(1)}%で運用しながら毎月${formatYen(wAmt)}を取り崩す場合、月間の想定運用益が取り崩し額を上回るため元本を維持できます。`;
+          el.withdrawBig.textContent = '残高が減らない計算です';
+          el.withdrawDesc.textContent = `年利${wRate.toFixed(1)}%で運用すると月の想定運用益は${formatMan(w.monthlyGain)}です。毎月の取り崩し額${formatYen(wAmt)}以上になるため試算上は残高が減りません。`;
+        } else if (w.over100) {
+          el.withdrawBig.textContent = '100年以上もつ計算です';
+          el.withdrawDesc.textContent = `毎月${formatYen(wAmt)}を年利${wRate.toFixed(1)}%で運用しながら取り崩した場合の目安です。残高は少しずつ減りますが100年たっても残るため計算を100年で止めています。`;
         } else {
           const wy = Math.floor(w.months / 12);
           const wm = w.months % 12;
-          el.withdrawBig.textContent = `約 ${wy}年${wm > 0 ? wm + 'か月' : ''} もちます`;
+          el.withdrawBig.textContent = `約 ${wy > 0 ? wy + '年' : ''}${wm > 0 ? wm + 'か月' : ''} もちます`;
           el.withdrawDesc.textContent = `毎月${formatYen(wAmt)}を年利${wRate.toFixed(1)}%で運用しながら取り崩した場合の目安です（累計受取目安：${formatMan(w.totalWithdrawn)}）。`;
         }
       } else {
-        const wYears = clamp(el.withdrawYearsNum.value, 5, 50);
+        const wYears = Math.round(clamp(el.withdrawYearsNum.value, 5, 50));
         const w = calcWithdrawalByYears(res.balance, wYears, wRate);
         el.withdrawBig.textContent = `毎月 約${formatYen(w.monthlyReceive)} 受け取れます`;
         el.withdrawDesc.textContent = `${formatMan(res.balance)}を年利${wRate.toFixed(1)}%で運用しながら${wYears}年間で均等に取り崩した場合の目安です（累計受取目安：${formatMan(w.totalReceive)}）。`;

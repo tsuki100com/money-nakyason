@@ -17,7 +17,7 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
 body {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", Meiryo, sans-serif;
@@ -48,7 +48,7 @@ a:hover { text-decoration: underline; }
   align-items: center;
   justify-content: space-between;
   min-height: 60px;
-  padding: 8px 0;
+  padding: 8px 16px;
   gap: 12px;
 }
 .brand {
@@ -112,7 +112,7 @@ a:hover { text-decoration: underline; }
 }
 
 /* Main Simulator Grid */
-.sim-section { padding: 24px 0 40px; }
+.sim-section { padding: 24px 16px 40px; }
 .sim-grid {
   display: grid;
   grid-template-columns: 360px 1fr;
@@ -196,7 +196,7 @@ a:hover { text-decoration: underline; }
   width: 94px;
   border: none;
   background: transparent;
-  font-size: 0.98rem;
+  font-size: 1rem;
   font-weight: 800;
   color: var(--navy);
   text-align: right;
@@ -497,16 +497,6 @@ input[type="range"] {
   font-size: 0.8rem;
   line-height: 1.8;
 }
-.coming-tag {
-  display: inline-block;
-  font-size: 0.72rem;
-  font-weight: 700;
-  background: #f1f5f9;
-  color: #475569;
-  padding: 2px 8px;
-  border-radius: 4px;
-  margin-bottom: 6px;
-}
 
 /* Footer */
 .site-footer {
@@ -541,6 +531,7 @@ input[type="range"] {
 }
 @media (max-width: 520px) {
   .brand-sub { display: none; }
+  .hero h1 { font-size: 1.16rem; }
   .kpi-grid { grid-template-columns: 1fr; }
   .kpi-card.primary, .kpi-card.wide { grid-column: span 1; }
   .panel { padding: 18px 14px; }
