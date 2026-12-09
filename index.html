@@ -3,10 +3,280 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>30秒でお金の損得計算｜money.nakyason.com</title>
+  <title>新NISA 積立・取り崩しシミュレーター｜30秒でお金の損得計算（money.nakyason.com）</title>
+  <meta name="description" content="新NISAの年間投資枠360万円と総枠1,800万円の上限に対応。毎月の積立額・年数・想定年利から最終評価額、非課税メリット目安、老後の取り崩し資産寿命までスマホから30秒・登録不要で無料試算できます。">
+  <meta property="og:title" content="新NISA 積立・取り崩しシミュレーター｜money.nakyason.com">
+  <meta property="og:description" content="年360万円と総枠1,800万円の上限に対応。取り崩しの試算つき。スマホから30秒・登録不要で新NISAのシミュレーションができます。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://money.nakyason.com/">
+  <meta name="twitter:card" content="summary">
+  <link rel="canonical" href="https://money.nakyason.com/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "新NISA 積立・取り崩しシミュレーター",
+    "url": "https://money.nakyason.com/",
+    "applicationCategory": "FinanceApplication",
+    "operatingSystem": "All",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "JPY"
+    },
+    "description": "NISAの年間投資枠360万円と非課税保有限度額1,800万円の上限に合わせて、積立の評価額・非課税メリットの目安・取り崩しの試算を30秒で計算する無料Webツール。"
+  }
+  </script>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/chart.umd.js" defer></script>
+  <script src="assets/js/nisa-calc.js" defer></script>
 </head>
 <body>
-  <h1>money.nakyason.com</h1>
-  <p>現在公開準備中です。</p>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="./" class="brand">
+        <span>お金の損得計算</span>
+        <span class="brand-sub">money.nakyason.com</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#simulator">新NISA計算</a>
+        <a href="#basis">計算の前提</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container">
+      <div class="hero-badges">
+        <span class="hero-badge">登録不要・完全無料</span>
+        <span class="hero-badge">年360万円と総枠1,800万円の上限に対応</span>
+        <span class="hero-badge">取り崩し試算つき</span>
+      </div>
+      <h1>新NISA 積立・取り崩しシミュレーター</h1>
+      <p>毎月の積立額・期間・想定年利を選ぶと将来の評価額がわかります。課税口座（税率20.315%）と比べた非課税メリットの目安や取り崩しで何年もつかも30秒で試算できます。</p>
+    </div>
+  </section>
+
+  <main class="container sim-section" id="simulator">
+    <div class="sim-grid">
+      <!-- Left: Inputs -->
+      <section class="panel" aria-label="シミュレーション条件入力">
+        <h2 class="panel-title">条件を入力（スライダー操作OK）</h2>
+
+        <div class="preset-label">よくある設定からワンタップで試す</div>
+        <div class="preset-row">
+          <button type="button" class="preset-btn active" data-monthly="30000" data-years="20" data-rate="5.0">月3万円 × 20年</button>
+          <button type="button" class="preset-btn" data-monthly="50000" data-years="20" data-rate="5.0">月5万円 × 20年</button>
+          <button type="button" class="preset-btn" data-monthly="100000" data-years="20" data-rate="5.0">月10万円 × 20年</button>
+          <button type="button" class="preset-btn" data-monthly="300000" data-years="15" data-rate="5.0">月30万（最短満額）</button>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="monthlyNum">毎月の積立額</label>
+            <div class="num-input-wrap">
+              <input type="number" id="monthlyNum" value="30000" min="1000" max="300000" step="1000">
+              <span class="num-unit">円</span>
+            </div>
+          </div>
+          <input type="range" id="monthlyRange" value="30000" min="1000" max="300000" step="1000">
+          <div class="field-hint">年間投資枠は合計360万円（月30万円にあたる額）まで</div>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="yearsNum">積立・運用期間</label>
+            <div class="num-input-wrap">
+              <input type="number" id="yearsNum" value="20" min="1" max="40" step="1">
+              <span class="num-unit">年</span>
+            </div>
+          </div>
+          <input type="range" id="yearsRange" value="20" min="1" max="40" step="1">
+          <div class="field-hint">元本が1,800万円に届いたあとは積立を止めて運用だけ続けます</div>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="rateNum">想定年利（年率）</label>
+            <div class="num-input-wrap">
+              <input type="number" id="rateNum" value="5.0" min="0.1" max="10.0" step="0.1">
+              <span class="num-unit">%</span>
+            </div>
+          </div>
+          <input type="range" id="rateRange" value="5.0" min="0.1" max="10.0" step="0.1">
+          <div class="field-hint">※将来の運用成果を保証するものではありません</div>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="initialNum">最初にまとめて買う額</label>
+            <div class="num-input-wrap">
+              <input type="number" id="initialNum" value="0" min="0" max="2400000" step="100000">
+              <span class="num-unit">円</span>
+            </div>
+          </div>
+          <input type="range" id="initialRange" value="0" min="0" max="2400000" step="100000">
+          <div class="field-hint">任意です。まとめて買えるのは成長投資枠の年240万円まで。1年目は毎月の積立と合わせて360万円までで計算します</div>
+        </div>
+
+        <!-- Withdrawal Option -->
+        <div class="withdraw-box">
+          <label class="toggle-row">
+            <span>老後の「取り崩し試算」も計算する</span>
+            <input type="checkbox" id="withdrawToggle">
+          </label>
+
+          <div id="withdrawControls" class="withdraw-controls" style="display:none;">
+            <div class="mode-tabs">
+              <button type="button" id="tabByAmount" class="mode-tab active">毎月〇万円使う<br>（何年もつ？）</button>
+              <button type="button" id="tabByYears" class="mode-tab">〇年間で使う<br>（毎月いくら？）</button>
+            </div>
+
+            <div id="withdrawAmountGroup" class="field">
+              <div class="field-head">
+                <label for="withdrawAmountNum">毎月の取り崩し額</label>
+                <div class="num-input-wrap">
+                  <input type="number" id="withdrawAmountNum" value="100000" min="10000" max="500000" step="10000">
+                  <span class="num-unit">円</span>
+                </div>
+              </div>
+              <input type="range" id="withdrawAmountRange" value="100000" min="10000" max="500000" step="10000">
+            </div>
+
+            <div id="withdrawYearsGroup" class="field" style="display:none;">
+              <div class="field-head">
+                <label for="withdrawYearsNum">取り崩し期間</label>
+                <div class="num-input-wrap">
+                  <input type="number" id="withdrawYearsNum" value="25" min="5" max="50" step="1">
+                  <span class="num-unit">年</span>
+                </div>
+              </div>
+              <input type="range" id="withdrawYearsRange" value="25" min="5" max="50" step="1">
+            </div>
+
+            <div class="field" style="margin-bottom:0;">
+              <div class="field-head">
+                <label for="withdrawRateNum">取り崩し中の想定年利</label>
+                <div class="num-input-wrap">
+                  <input type="number" id="withdrawRateNum" value="3.0" min="0" max="10.0" step="0.1">
+                  <span class="num-unit">%</span>
+                </div>
+              </div>
+              <input type="range" id="withdrawRateRange" value="3.0" min="0" max="10.0" step="0.1">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Results -->
+      <section class="panel" aria-label="シミュレーション結果">
+        <h2 class="panel-title">シミュレーション結果（目安）</h2>
+
+        <div id="annualAlert" class="cap-alert" role="status"></div>
+        <div id="capAlert" class="cap-alert" role="status"></div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card primary">
+            <div class="kpi-label">最終評価額（合計）</div>
+            <div class="kpi-value" id="kpiTotal">-</div>
+            <div class="kpi-sub" id="kpiTotalSub">-</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">元本の合計</div>
+            <div class="kpi-value" id="kpiPrincipal">-</div>
+            <div class="kpi-sub" id="kpiPrincipalSub">-</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">運用益合計</div>
+            <div class="kpi-value kpi-highlight" id="kpiGain">-</div>
+            <div class="kpi-sub" id="kpiGainSub">-</div>
+          </div>
+          <div class="kpi-card wide tax">
+            <div class="kpi-label">新NISAの非課税メリット目安（通常課税 20.315% との比較）</div>
+            <div class="kpi-value" style="color:#0369a1;" id="kpiTaxSaved">-</div>
+            <div class="kpi-sub">課税口座で運用した場合にかかる税金相当額（運用益 × 20.315%）の概算です</div>
+          </div>
+        </div>
+
+        <div class="chart-wrap">
+          <canvas id="nisaChart"></canvas>
+        </div>
+
+        <div id="withdrawResult" class="withdraw-result">
+          <h3>老後の取り崩し試算結果（目安）</h3>
+          <div class="withdraw-big" id="withdrawBig">-</div>
+          <p class="withdraw-desc" id="withdrawDesc">-</p>
+        </div>
+
+        <div class="action-row">
+          <button type="button" id="copyResultBtn" class="btn-outline">結果をテキストコピー</button>
+          <a id="shareXBtn" class="btn-outline" target="_blank" rel="noopener" href="#">Xで結果をシェアする</a>
+        </div>
+
+        <div class="disclaimer">
+          ※本ツールの計算結果は一般的な制度・税率に基づく簡易シミュレーション（目安）です。個別の控除条件や最新の法改正により実際の金額とは異なる場合があります。最終的な判断や手続きについては、国税庁・各自治体の公式情報または税理士等の専門家へご確認ください。<br>
+          ※投資には元本割れのリスクがあり、将来の運用成果を保証するものではありません。
+        </div>
+      </section>
+    </div>
+
+    <!-- 成果報酬のリンク枠。リンクが入るまで template に入れて表示しない。
+         リンクを入れるときは template の開始タグと終了タグを消し、「リンク準備中」のボタンを本物のリンクに替える -->
+    <template id="prSectionTemplate">
+    <section class="pr-section" aria-label="関連サービスのご案内">
+      <h2 class="pr-heading">試算結果をもとに次のステップを検討する</h2>
+      <div class="pr-grid">
+        <!-- ASP_LINK_HERE: ネット証券口座開設 -->
+        <div class="pr-card">
+          <span class="pr-badge">PR</span>
+          <h3>新NISAは「口座選び」でポイント還元と使いやすさが変わります</h3>
+          <p>クレカ積立の還元率や取扱銘柄数は証券会社ごとに異なります。主要ネット証券の条件を比較して、自分に合う口座から無理なく始めてみましょう。</p>
+          <a href="#asp-broker-pending" class="pr-btn is-pending" onclick="return false;">主要ネット証券を比較する（リンク準備中）</a>
+        </div>
+
+        <!-- ASP_LINK_HERE: FP無料相談 -->
+        <div class="pr-card">
+          <span class="pr-badge">PR</span>
+          <h3>「毎月いくら積み立てるのが適正？」をプロと整理する</h3>
+          <p>教育費・住宅ローン・老後資金のバランスは家庭ごとに異なります。家計全体のシミュレーションを無料で相談できるサービスを活用するのも一つの選択肢です。</p>
+          <a href="#asp-fp-pending" class="pr-btn is-pending" onclick="return false;">お金のプロ（FP）に無料相談する（リンク準備中）</a>
+        </div>
+      </div>
+    </section>
+    </template>
+
+    <!-- 計算の前提と根拠 -->
+    <section class="info-grid" id="basis">
+      <div class="info-card">
+        <h2 class="info-title">計算の前提と根拠</h2>
+        <ul>
+          <li><strong>制度の上限：</strong>年間投資枠は合計360万円（つみたて投資枠120万円と成長投資枠240万円）。非課税保有限度額は1,800万円（うち成長投資枠は1,200万円まで）。18歳以上の枠で計算しています。</li>
+          <li><strong>年間の上限の扱い：</strong>1月に始めたものとして12か月ごとに360万円までで計算します。最初にまとめて買う額は成長投資枠を使うため240万円までです。</li>
+          <li><strong>総枠の扱い：</strong>元本の合計が1,800万円に届いた月で積立を止めます。途中で売って枠を空ける使い方は計算に入れていません。</li>
+          <li><strong>増え方の計算：</strong>想定年利を月の利回りに直して毎月の終わりに積み立てる形で計算します。金融庁「つみたてシミュレーター」と同じ計算方法です。手数料や信託報酬は含みません。</li>
+          <li><strong>非課税メリット目安：</strong>運用益に20.315%を掛けた額です。20.315%は所得税15%と住民税5%に復興特別所得税（所得税額の2.1%）を足した税率です。2027年分からは防衛特別所得税と復興特別所得税を合わせて同じ2.1%がかかります。</li>
+          <li><strong>確認日：</strong>2026年12月10日</li>
+        </ul>
+        <p class="source-list">出典：<a href="https://www.fsa.go.jp/policy/nisa2/know/index.html" target="_blank" rel="noopener">金融庁「NISAを知る」</a>／<a href="https://www.fsa.go.jp/policy/nisa2/tsumitate-simulator/" target="_blank" rel="noopener">金融庁「つみたてシミュレーター」</a>／<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1463.htm" target="_blank" rel="noopener">国税庁「No.1463 株式等を譲渡したときの課税（申告分離課税）」</a>／<a href="https://www.nta.go.jp/publication/pamph/koho/kurashi/html/04_5.htm" target="_blank" rel="noopener">国税庁「株式・配当・利子と税」</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-disclaimer">
+        ※本ツールの計算結果は一般的な制度・税率に基づく簡易シミュレーション（目安）です。個別の控除条件や最新の法改正により実際の金額とは異なる場合があります。最終的な判断や手続きについては、国税庁・各自治体の公式情報または税理士等の専門家へご確認ください。<br>
+        ※投資には元本割れのリスクがあり、将来の運用成果を保証するものではありません。
+      </div>
+      <div class="footer-row">
+        <div>© 2026 money.nakyason.com / 30秒でお金の損得計算</div>
+        <div class="footer-links">
+          <a href="./">トップ</a>
+          <a href="privacy.html">プライバシーポリシー・免責事項</a>
+        </div>
+      </div>
+    </div>
+  </footer>
 </body>
 </html>
